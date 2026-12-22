@@ -1,6 +1,6 @@
 
 {
-  "name": "solstice-chat",
+  "name": "gemini-ai-chatbot",
   "version": "1.0.0",
   "description": "Chat with Solstice, an original character, using Google Gemini AI and Vercel Serverless Functions",
   "main": "index.js",

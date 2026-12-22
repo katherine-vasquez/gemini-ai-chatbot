@@ -20,7 +20,7 @@ attempts that try to break character.
 ## Demo
 
 - **Deployed URL:** https://gemini-chatbot-spa.vercel.app/
-- **GitHub repository:** https://github.com/katherine-vasquez/gemini-chatbot-spa
+- **GitHub repository:** https://github.com/katherine-vasquez/gemini-ai-chatbot
 
 ### Screenshots
 
@@ -50,7 +50,7 @@ attempts that try to break character.
 ## Project structure
 
 ```
-gemini-chatbot-spa/
+gemini-ai-chatbot/
 ├── api/
 │   └── functions.js       # Serverless Function: secure proxy to Gemini
 ├── public/
@@ -90,8 +90,8 @@ gemini-chatbot-spa/
 
 1. Clone the repository and enter the folder:
 ```bash
-   git clone https://github.com/katherine-vasquez/gemini-chatbot-spa.git
-   cd gemini-chatbot-spa
+   git clone https://github.com/katherine-vasquez/gemini-ai-chatbot.git
+   cd gemini-ai-chatbot
 ```
 
 2. Install dependencies:
