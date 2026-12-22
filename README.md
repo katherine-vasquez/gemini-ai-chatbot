@@ -4,9 +4,8 @@ A Single Page Application chatbot that lets you talk to **Solstice**, an origina
 character, powered by Google Gemini AI — with the API key protected behind a Vercel
 Serverless Function.
 
-> Built to demonstrate production-minded frontend architecture: client-side routing
-> without a framework, a secure API layer, graceful degradation under rate limits, and
-> full test coverage.
+> Client-side routing without a framework, an API key that never reaches the browser,
+> and automatic fallback when a model is slow or rate-limited.
 
 ## The character
 
@@ -67,7 +66,8 @@ gemini-chatbot-spa/
 ├── tests/
 │   ├── utils.test.js
 │   ├── app.test.js
-│   └── models.test.js
+│   ├── models.test.js
+│   └── functions.test.js
 ├── screenshots/               # Screenshots used in this README
 ├── .env.example
 ├── vercel.json
@@ -121,10 +121,10 @@ GEMINI_API_KEY=your_api_key_here
 npm test
 ```
 
-This runs 24 unit tests with Vitest: message transformation, parsing the API response
+This runs the unit tests with Vitest: message transformation, parsing the API response
 with mocked `fetch`, SPA router route resolution, transient-error detection logic
 (429/503) for model fallback, history persistence with a simulated `localStorage`, and
-timestamp formatting.
+timestamp formatting. The serverless function is also tested with a mocked Gemini SDK.
 
 ## How to deploy to Vercel
 
@@ -153,8 +153,8 @@ timestamp formatting.
 - The full conversation history is sent with every request to Gemini (via
   `model.startChat`), so the character keeps context during the session.
 - **Automatic fallback across models**: if `gemini-3.5-flash` is rate-limited (429),
-  unavailable (503), or has been deprecated/retired by Google (404), the Serverless
-  Function automatically retries with `gemini-3.1-flash-lite` and then
+  unavailable (503), retired by Google (404), or takes longer than 12 seconds, the
+  Serverless Function automatically retries with `gemini-3.1-flash-lite` and then
   `gemini-3-flash-preview`, within the same request. If all 3 fail, a visual countdown
   appears in the chat showing how long to wait before retrying.
 - The Gemini API key is never exposed on the frontend: every call to Gemini goes

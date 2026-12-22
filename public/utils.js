@@ -10,6 +10,17 @@ export function isEmpty(text) {
   return !text || text.trim().length === 0;
 }
 
+// Escapes text before it's inserted as HTML, so a message containing tags is
+// shown as plain text instead of being run by the browser.
+export function escapeHtml(text) {
+  return String(text)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 // Decides which view corresponds to a URL. Returns null if the route
 // doesn't exist, so the router can show a 404 view.
 export function resolveRoute(pathname) {
@@ -29,6 +40,26 @@ export function mapHistoryForGemini(messages) {
       role: m.role === "User" ? "user" : "model",
       parts: [{ text: m.text }],
     }));
+}
+
+// Validates the history received by the serverless function. The browser has
+// already converted it with mapHistoryForGemini, so it arrives as
+// { role: "user" | "model", parts: [{ text }] }. Keeps the most recent
+// messages, and Gemini requires the first one to come from the user.
+export function sanitizeHistory(history, maxMessages = 40) {
+  if (!Array.isArray(history)) return [];
+
+  const valid = history
+    .filter(
+      (m) =>
+        (m?.role === "user" || m?.role === "model") &&
+        typeof m.parts?.[0]?.text === "string"
+    )
+    .map((m) => ({ role: m.role, parts: [{ text: m.parts[0].text }] }))
+    .slice(-maxMessages);
+
+  const firstUser = valid.findIndex((m) => m.role === "user");
+  return firstUser === -1 ? [] : valid.slice(firstUser);
 }
 
 // Parses the JSON response returned by /api/functions, with a fallback

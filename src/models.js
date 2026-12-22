@@ -1,3 +1,8 @@
+import { GoogleGenerativeAIAbortError } from "@google/generative-ai";
+
+// How long to wait for one model before trying the next one.
+export const MODEL_TIMEOUT_MS = 12000;
+
 // List of Gemini models to try, in order of preference. Google retires
 // model versions fairly often (see https://ai.google.dev/gemini-api/docs/deprecations),
 // so this list intentionally spans stable and preview tiers as a hedge:
@@ -24,6 +29,17 @@ export function isRateLimitError(error) {
 //   right move here, not a dead end.
 // Other errors (400, 401, etc.) will fail the same way regardless of the
 // model, so there's no point trying further.
+// - Timeout: the model took too long to answer, so a faster one may help.
 export function isTransientError(error) {
-  return error?.status === 429 || error?.status === 503 || error?.status === 404;
+  return (
+    error?.status === 429 ||
+    error?.status === 503 ||
+    error?.status === 404 ||
+    isTimeoutError(error)
+  );
+}
+
+// The SDK aborts the request and throws this error when the timeout is reached.
+export function isTimeoutError(error) {
+  return error instanceof GoogleGenerativeAIAbortError;
 }

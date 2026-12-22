@@ -7,6 +7,7 @@ import {
   clearHistory,
   hasStoredHistory,
   formatTimestamp,
+  escapeHtml,
 } from "./utils.js";
 
 const app = document.getElementById("app");
@@ -145,7 +146,7 @@ function renderChat() {
 function renderNotFound() {
   app.innerHTML = `
     <h1>404 - Page not found</h1>
-    <p>The route <code>${window.location.pathname}</code> does not exist.</p>
+    <p>The route <code>${escapeHtml(window.location.pathname)}</code> does not exist.</p>
   `;
 }
 
@@ -173,7 +174,7 @@ function renderMessages() {
 
       return `
         <p class="msg msg-${isUser ? "user" : "bot"}">
-          <b>${msg.role}:</b> ${msg.text}
+          <b>${isUser ? "User" : "Solstice"}:</b> ${escapeHtml(msg.text)}
           ${timeLabel ? `<span class="msgTime">${timeLabel}</span>` : ""}
           ${showCopyBtn ? `<button class="copyBtn" data-index="${index}" title="Copy reply">📋</button>` : ""}
         </p>

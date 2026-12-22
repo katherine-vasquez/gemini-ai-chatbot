@@ -1,7 +1,10 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
-import { mapHistoryForGemini } from "../public/utils.js";
+import { sanitizeHistory } from "../public/utils.js";
 import { SYSTEM_PROMPT } from "../src/chat.js";
-import { MODEL_FALLBACK_LIST, isTransientError } from "../src/models.js";
+import { MODEL_FALLBACK_LIST, MODEL_TIMEOUT_MS, isTransientError } from "../src/models.js";
+
+// Keeps a single request from using up the API quota.
+const MAX_MESSAGE_LENGTH = 2000;
 
 export default async function handler(req, res) {
   if (req.method !== "POST") {
@@ -20,11 +23,15 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: "Message is required" });
   }
 
+  if (message.length > MAX_MESSAGE_LENGTH) {
+    return res.status(400).json({ error: "Message is too long" });
+  }
+
   const genAI = new GoogleGenerativeAI(apiKey);
   let lastError = null;
 
   // Try the models in MODEL_FALLBACK_LIST in order. If one is rate-limited
-  // (429), automatically move to the next one, within the same request —
+  // (429) or too slow, automatically move to the next one, within the same request —
   // keeps the app responsive even when a specific model runs out of quota.
   for (const modelName of MODEL_FALLBACK_LIST) {
     try {
@@ -40,10 +47,12 @@ export default async function handler(req, res) {
       // Pass Gemini the full previous conversation history, so the
       // character keeps context across messages.
       const chat = model.startChat({
-        history: mapHistoryForGemini(history),
+        history: sanitizeHistory(history),
       });
 
-      const result = await chat.sendMessage(message);
+      const result = await chat.sendMessage(message, {
+        timeout: MODEL_TIMEOUT_MS,
+      });
       const reply = result.response.text() || "Solstice is busy ✨";
 
       return res.status(200).json({ reply, modelUsed: modelName });
@@ -75,6 +84,5 @@ export default async function handler(req, res) {
   console.error("Error in /api/functions:", lastError);
   return res.status(500).json({
     error: "Error calling Gemini",
-    details: lastError?.message,
   });
 }
